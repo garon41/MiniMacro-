@@ -40,6 +40,7 @@ jobs:
           ]
           ns = "".join(chr(c) for c in codes)
           os.makedirs("app/src/main/res/xml", exist_ok=True)
+          os.makedirs("app/src/main/java/com/example/minimacro", exist_ok=True)
 
           manifest = f'''<manifest xmlns:android="{ns}">
               <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
@@ -86,11 +87,25 @@ jobs:
               android:notificationTimeout="100" />
           '''
 
+          store = '''package com.example.minimacro
+
+          import android.graphics.Bitmap
+          import android.graphics.Rect
+
+          object MacroStore {
+              @Volatile var template: Bitmap? = null
+              @Volatile var searchZone: Rect? = null
+              @Volatile var delayMs: Long = 500L
+              @Volatile var running: Boolean = false
+          }
+          '''
+
           with open("app/src/main/AndroidManifest.xml", "w", encoding="utf-8") as f:
               f.write(manifest)
           with open("app/src/main/res/xml/accessibility_config.xml", "w", encoding="utf-8") as f:
               f.write(acc)
-          print("MANIFEST HEADER:", manifest.splitlines()[0])
+          with open("app/src/main/java/com/example/minimacro/MacroStore.kt", "w", encoding="utf-8") as f:
+              f.write(store)
           EOF
 
           cat > settings.gradle.kts <<'EOF'
