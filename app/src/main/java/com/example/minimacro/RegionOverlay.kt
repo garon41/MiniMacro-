@@ -16,11 +16,11 @@ import kotlin.math.min
 class RegionOverlay(
     context: Context,
     private val label: String,
-    private val onSelected: (Rect) -> Unit
+    private val onSelected: (Rect?) -> Unit
 ) : View(context) {
 
     private val wm = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
-    private val fillPaint = Paint().apply { color = Color.argb(90, 0, 0, 0) }
+    private val fillPaint = Paint().apply { color = Color.argb(65, 220, 0, 0) }
     private val boxPaint = Paint().apply {
         color = Color.GREEN
         style = Paint.Style.STROKE
@@ -90,10 +90,11 @@ class RegionOverlay(
                         max(startY, curY).toInt()
                     )
                     onSelected(rect)
+                } else {
+                    onSelected(null)
                 }
             }
         }
         return true
     }
 }
-
