@@ -9,6 +9,30 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Normalize file paths
+        run: |
+          python3 - <<'EOF'
+          import os, re, shutil
+
+          moves = []
+          for root, dirs, files in os.walk(".", topdown=True):
+              dirs[:] = [d for d in dirs if d != ".git"]
+              for f in files:
+                  src = os.path.normpath(os.path.join(root, f))
+                  if src.startswith(".github" + os.sep):
+                      continue
+                  parts = src.split(os.sep)
+                  clean = [re.sub(r'^\d+\.\s*', '', p).strip() for p in parts]
+                  dst = os.path.join(*clean)
+                  if src != dst:
+                      moves.append((src, dst))
+
+          for src, dst in moves:
+              print(f"FIX: {src!r} -> {dst!r}")
+              os.makedirs(os.path.dirname(dst) or ".", exist_ok=True)
+              shutil.copy2(src, dst)
+          EOF
+          find . -maxdepth 5 -not -path './.git*' | sort
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -20,7 +44,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 8.7
-      - run: gradle assembleDebug --no-daemon --stacktrace
+      - run: gradle :app:assembleDebug --no-daemon
       - uses: actions/upload-artifact@v4
         with:
           name: app-debug
