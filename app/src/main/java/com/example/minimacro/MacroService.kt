@@ -157,7 +157,7 @@ class MacroService : Service() {
                 RegionOverlay(this@MacroService, "Выдели зону") { rect ->
                     box.visibility = View.VISIBLE
                     if (rect != null) {
-                        MacroStore.saveZone(this@MacroService, rect)
+                            MacroStore.searchZone = rect
                         MacroStore.searchZone = rect
                     }
                 }.show()
