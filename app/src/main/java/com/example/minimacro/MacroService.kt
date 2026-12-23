@@ -29,7 +29,6 @@ class MacroService : Service() {
     @Suppress("DEPRECATION")
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         startInForeground()
-        MacroStore.load(this)
         val code = intent?.getIntExtra("code", Activity.RESULT_CANCELED) ?: return START_NOT_STICKY
         val data = if (Build.VERSION.SDK_INT >= 33) {
             intent.getParcelableExtra("data", Intent::class.java)
@@ -143,7 +142,7 @@ class MacroService : Service() {
                         if (frame == null) { setStatus("Нет кадра"); return@postDelayed }
                         val s = clamp(rect, frame.width, frame.height)
                         if (s.width() > 5 && s.height() > 5) {
-                            MacroStore.saveTemplate(this@MacroService, Bitmap.createBitmap(frame, s.left, s.top, s.width(), s.height()))
+                          MacroStore.template = Bitmap.createBitmap(frame, s.left, s.top, s.width(), s.height())
                             setStatus("Шаблон ${s.width()}x${s.height()}")
                         }
                         frame.recycle()
@@ -159,7 +158,7 @@ class MacroService : Service() {
                     box.visibility = View.VISIBLE
                     if (rect != null) {
                         MacroStore.saveZone(this@MacroService, rect)
-                        setStatus("Зона ${rect.width()}x${rect.height()}")
+                        MacroStore.searchZone = rect
                     }
                 }.show()
             }
