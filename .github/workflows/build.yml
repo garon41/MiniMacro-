@@ -30,71 +30,18 @@ jobs:
           for src, dst in moves:
               os.makedirs(os.path.dirname(dst) or ".", exist_ok=True)
               shutil.copy2(src, dst)
-          EOF
 
-          cat > settings.gradle.kts <<'EOF'
-          pluginManagement {
-              repositories {
-                  google()
-                  mavenCentral()
-                  gradlePluginPortal()
-              }
-          }
-          dependencyResolutionManagement {
-              repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
-              repositories {
-                  google()
-                  mavenCentral()
-              }
-          }
-          rootProject.name = "MiniMacro"
-          include(":app")
-          EOF
+          codes = [
+              104, 116, 116, 112, 58, 47, 47,
+              115, 99, 104, 101, 109, 97, 115, 46,
+              97, 110, 100, 114, 111, 105, 100, 46,
+              99, 111, 109, 47, 97, 112, 107, 47,
+              114, 101, 115, 47, 97, 110, 100, 114, 111, 105, 100
+          ]
+          ns = "".join(chr(c) for c in codes)
+          os.makedirs("app/src/main/res/xml", exist_ok=True)
 
-          cat > build.gradle.kts <<'EOF'
-          plugins {
-              id("com.android.application") version "8.5.2" apply false
-              id("org.jetbrains.kotlin.android") version "1.9.24" apply false
-          }
-          EOF
-
-          cat > gradle.properties <<'EOF'
-          org.gradle.jvmargs=-Xmx2048m
-          android.useAndroidX=true
-          kotlin.code.style=official
-          EOF
-
-          mkdir -p app/src/main/res/xml
-          cat > app/build.gradle.kts <<'EOF'
-          plugins {
-              id("com.android.application")
-              id("org.jetbrains.kotlin.android")
-          }
-
-          android {
-              namespace = "com.example.minimacro"
-              compileSdk = 34
-
-              defaultConfig {
-                  applicationId = "com.example.minimacro"
-                  minSdk = 26
-                  targetSdk = 34
-                  versionCode = 1
-                  versionName = "1.0"
-              }
-
-              compileOptions {
-                  sourceCompatibility = JavaVersion.VERSION_17
-                  targetCompatibility = JavaVersion.VERSION_17
-              }
-              kotlinOptions {
-                  jvmTarget = "17"
-              }
-          }
-          EOF
-
-          cat > app/src/main/AndroidManifest.xml <<'EOF'
-              <manifest xmlns:android="http://android.com">
+          manifest = f'''<manifest xmlns:android="{ns}">
               <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
               <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
               <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
@@ -130,14 +77,80 @@ jobs:
                   </service>
               </application>
           </manifest>
-          EOF
+          '''
 
-          cat > app/src/main/res/xml/accessibility_config.xml <<'EOF'
-             <accessibility-service xmlns:android="http://android.com"
+          acc = f'''<accessibility-service xmlns:android="{ns}"
               android:accessibilityEventTypes="typeWindowStateChanged"
               android:accessibilityFeedbackType="feedbackGeneric"
               android:canPerformGestures="true"
               android:notificationTimeout="100" />
+          '''
+
+          with open("app/src/main/AndroidManifest.xml", "w", encoding="utf-8") as f:
+              f.write(manifest)
+          with open("app/src/main/res/xml/accessibility_config.xml", "w", encoding="utf-8") as f:
+              f.write(acc)
+          print("MANIFEST HEADER:", manifest.splitlines()[0])
+          EOF
+
+          cat > settings.gradle.kts <<'EOF'
+          pluginManagement {
+              repositories {
+                  google()
+                  mavenCentral()
+                  gradlePluginPortal()
+              }
+          }
+          dependencyResolutionManagement {
+              repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+              repositories {
+                  google()
+                  mavenCentral()
+              }
+          }
+          rootProject.name = "MiniMacro"
+          include(":app")
+          EOF
+
+          cat > build.gradle.kts <<'EOF'
+          plugins {
+              id("com.android.application") version "8.5.2" apply false
+              id("org.jetbrains.kotlin.android") version "1.9.24" apply false
+          }
+          EOF
+
+          cat > gradle.properties <<'EOF'
+          org.gradle.jvmargs=-Xmx2048m
+          android.useAndroidX=true
+          kotlin.code.style=official
+          EOF
+
+          cat > app/build.gradle.kts <<'EOF'
+          plugins {
+              id("com.android.application")
+              id("org.jetbrains.kotlin.android")
+          }
+
+          android {
+              namespace = "com.example.minimacro"
+              compileSdk = 34
+
+              defaultConfig {
+                  applicationId = "com.example.minimacro"
+                  minSdk = 26
+                  targetSdk = 34
+                  versionCode = 1
+                  versionName = "1.0"
+              }
+
+              compileOptions {
+                  sourceCompatibility = JavaVersion.VERSION_17
+                  targetCompatibility = JavaVersion.VERSION_17
+              }
+              kotlinOptions {
+                  jvmTarget = "17"
+              }
+          }
           EOF
       - uses: actions/setup-java@v4
         with:
