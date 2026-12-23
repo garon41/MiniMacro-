@@ -94,7 +94,7 @@ jobs:
           EOF
 
           cat > app/src/main/AndroidManifest.xml <<'EOF'
-          <manifest xmlns:android="http://android.com">
+              <manifest xmlns:android="http://android.com">
               <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
               <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
               <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
@@ -133,7 +133,7 @@ jobs:
           EOF
 
           cat > app/src/main/res/xml/accessibility_config.xml <<'EOF'
-          <accessibility-service xmlns:android="http://android.com"
+             <accessibility-service xmlns:android="http://android.com"
               android:accessibilityEventTypes="typeWindowStateChanged"
               android:accessibilityFeedbackType="feedbackGeneric"
               android:canPerformGestures="true"
